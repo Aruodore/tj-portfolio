@@ -1,0 +1,31 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String @id @default(auto()) @map("_id") @db.ObjectId
+  username     String @unique
+  passwordHash String
+}
+
+model Project {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  title        String
+  summary      String
+  tools        String[]
+  situation    String
+  task         String
+  action       String
+  result       String
+  imageUrl     String?
+  externalLink String?
+  createdAt    DateTime @default(now())
+}
