@@ -55,6 +55,33 @@ const handleEdit = (project) => {
   showAddModal.value = true
 }
 
+const config = useRuntimeConfig()
+const isUploading = ref(false)
+
+const handleFileUpload = async (e) => {
+  const file = e.target.files[0]
+  if (!file) return
+
+  isUploading.value = true
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('upload_preset', config.public.cloudinaryUploadPreset)
+
+  try {
+    const res = await fetch(`https://api.cloudinary.com/v1_1/${config.public.cloudinaryCloudName}/image/upload`, {
+      method: 'POST',
+      body: formData
+    })
+    const data = await res.json()
+    projectForm.value.imageUrl = data.secure_url
+  } catch (err) {
+    console.error('Upload failed', err)
+    alert('IMAGE_UPLOAD_FAILURE: Check system logs.')
+  } finally {
+    isUploading.value = false
+  }
+}
+
 const handleSubmit = async () => {
   const payload = {
     ...projectForm.value,
@@ -179,13 +206,23 @@ const handleDelete = async (id) => {
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 md:gap-8">
                 <div>
-                  <label class="block text-[9px] md:text-[10px] font-bold text-muted uppercase tracking-[0.2em] md:tracking-[0.3em] mb-2 md:mb-3">Asset_URL</label>
-                  <input v-model="projectForm.imageUrl" type="text" class="w-full bg-surface-grid/20 border-b border-surface-grid p-3 md:p-4 text-white focus:outline-none focus:border-brand-accent text-[9px] md:text-[10px]" placeholder="HTTPS://...">
+                  <label class="block text-[9px] md:text-[10px] font-bold text-muted uppercase tracking-[0.2em] md:tracking-[0.3em] mb-2 md:mb-3">Project_Asset_File</label>
+                  <input 
+                    type="file" 
+                    @change="handleFileUpload"
+                    accept="image/*"
+                    class="w-full bg-surface-grid/20 border-b border-surface-grid p-3 text-white focus:outline-none focus:border-brand-accent text-[10px] file:bg-brand-accent file:border-none file:text-neutral-ink file:font-bold file:px-3 file:py-1 file:mr-4 file:cursor-pointer"
+                  >
+                  <p v-if="isUploading" class="text-[8px] text-brand-accent animate-pulse mt-2 font-bold uppercase tracking-widest">Uploading_Binary_Data...</p>
                 </div>
                 <div>
-                  <label class="block text-[9px] md:text-[10px] font-bold text-muted uppercase tracking-[0.2em] md:tracking-[0.3em] mb-2 md:mb-3">External_Link</label>
-                  <input v-model="projectForm.externalLink" type="text" class="w-full bg-surface-grid/20 border-b border-surface-grid p-3 md:p-4 text-white focus:outline-none focus:border-brand-accent text-[9px] md:text-[10px]" placeholder="HTTPS://GITHUB.COM/...">
+                  <label class="block text-[9px] md:text-[10px] font-bold text-muted uppercase tracking-[0.2em] md:tracking-[0.3em] mb-2 md:mb-3">Asset_URL_Override</label>
+                  <input v-model="projectForm.imageUrl" type="text" class="w-full bg-surface-grid/20 border-b border-surface-grid p-3 md:p-4 text-white focus:outline-none focus:border-brand-accent text-[9px] md:text-[10px]" placeholder="HTTPS://...">
                 </div>
+              </div>
+              <div>
+                <label class="block text-[9px] md:text-[10px] font-bold text-muted uppercase tracking-[0.2em] md:tracking-[0.3em] mb-2 md:mb-3">External_Link (e.g. GitHub)</label>
+                <input v-model="projectForm.externalLink" type="text" class="w-full bg-surface-grid/20 border-b border-surface-grid p-3 md:p-4 text-white focus:outline-none focus:border-brand-accent text-[9px] md:text-[10px]" placeholder="HTTPS://GITHUB.COM/...">
               </div>
             </div>
 
